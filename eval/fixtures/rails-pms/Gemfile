@@ -9,7 +9,7 @@ gem "rails", "~> 7.1"
 gem "sqlite3", "~> 1.7"
 
 # App server.
-gem "puma", "~> 6.4"
+gem "puma", "~> 7.2", ">= 7.2.1"
 
 # Seam SDK — listed as a dependency, but NOT yet integrated anywhere in this
 # app. A future integration would use it (server-side only) to issue smart-lock
