@@ -131,3 +131,23 @@ test('the SDK transport exception retains its original cause', async () => {
     cause: original,
   })
 })
+
+test('says Seam AI is unavailable while hosted inference is turned off', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () =>
+      Response.json(
+        {
+          error: {
+            type: 'seam_hosted_inference_not_configured',
+            message: 'Seam AI is currently unavailable.',
+          },
+        },
+        { status: 503 },
+      ),
+    ),
+  )
+  await expect(exchangeWizardInferenceToken('seam_key')).rejects.toThrow(
+    'Seam AI is temporarily unavailable',
+  )
+})
