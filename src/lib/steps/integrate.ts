@@ -1,3 +1,7 @@
+import {
+  SEAM_AI_UNAVAILABLE_ERROR_CODE,
+  SEAM_AI_UNAVAILABLE_MESSAGE,
+} from 'lib/api.js'
 import type { ProjectStepResult } from 'lib/store/project-store.js'
 
 import type { IntegrationStep } from './build-plan.js'
@@ -279,6 +283,9 @@ function buildAgentEnv(inference: {
 // other errors are sanitized of the provider name and trimmed.
 function describeStepError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error)
+  if (raw.includes(SEAM_AI_UNAVAILABLE_ERROR_CODE)) {
+    return SEAM_AI_UNAVAILABLE_MESSAGE
+  }
   if (/overload|\b529\b|\b503\b/i.test(raw)) {
     return 'Seam AI is overloaded — wait a minute and re-run the wizard'
   }

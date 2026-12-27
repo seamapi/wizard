@@ -18,6 +18,13 @@ export type SeamWorkspace = Pick<
 
 export class ApiKeyError extends Error {}
 
+// Seam's API answers with this code while Seam-hosted inference is turned off.
+export const SEAM_AI_UNAVAILABLE_ERROR_CODE =
+  'seam_hosted_inference_not_configured'
+
+export const SEAM_AI_UNAVAILABLE_MESSAGE =
+  'Seam AI is temporarily unavailable. Follow https://docs.seam.co to integrate by hand, or run the wizard again later.'
+
 const getApi = (apiKey: string): SeamHttpWorkspaces =>
   new SeamHttpWorkspaces({ apiKey, endpoint: getApiBaseUrl() })
 
@@ -98,6 +105,12 @@ export async function exchangeWizardInferenceToken(
     }
   } catch (error) {
     if (error instanceof ApiKeyError) throw error
+    if (
+      isSeamHttpApiError(error) &&
+      error.code === SEAM_AI_UNAVAILABLE_ERROR_CODE
+    ) {
+      throw new ApiKeyError(SEAM_AI_UNAVAILABLE_MESSAGE)
+    }
     if (isSeamHttpApiError(error)) {
       throw new ApiKeyError(
         `Seam couldn't start the AI session (${error.statusCode}). Please try again in a moment.`,
